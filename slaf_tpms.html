@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLAF-TPMS | Trainee Physical Fitness Assessment System</title>
+  <link rel="icon" type="image/webp" href="https://i.postimg.cc/L5196yPj/f78c958c-d150-4caa-a2ad-572a1a1337cc.webp" />
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/L5196yPj/f78c958c-d150-4caa-a2ad-572a1a1337cc.webp" />
+  <script>
+    // Inline PWA Manifest
+    (function(){
+      try {
+        const manifest = {
+          name: "SLAF-TPMS Fitness System",
+          short_name: "SLAF-TPMS",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#0f172a",
+          theme_color: "#1e3a8a",
+          icons: [{
+            src: "https://i.postimg.cc/L5196yPj/f78c958c-d150-4caa-a2ad-572a1a1337cc.webp",
+            sizes: "512x512",
+            type: "image/webp"
+          }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch(e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card2: #1f2937;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* LOCK SCREEN */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #090d1a 0%, #101d3b 50%, #090d1a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(17, 24, 39, 0.96);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+    .lock-logo {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      margin: 0 auto 14px;
+      display: block;
+    }
+    .lock-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin: 0 0 4px;
+      color: #fff;
+    }
+    .lock-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 20px;
+    }
+    .lock-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 4px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .lock-input:focus { border-color: var(--primary); }
+    .lock-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .lock-btn:hover { background: var(--primary-hover); }
+    .lock-err {
+      color: #f87171;
+      font-size: 12px;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+    .lock-footer {
+      margin-top: 18px;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    /* TOP NAV */
+    .topbar {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      color: #fff;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #93c5fd;
+      margin: 2px 0 0;
+    }
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card2);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { background: #334155; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); border-color: var(--success); }
+    .btn-warning { background: var(--warning); border-color: var(--warning); }
+    .btn-danger { background: var(--danger); border-color: var(--danger); }
+    .countdown-badge {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #fde047;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* SELECTOR BAR */
+    .selector-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--primary); }
+    .gender-toggle {
+      display: flex;
+      gap: 6px;
+    }
+    .gender-toggle button {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .gender-toggle button.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* KPI CARDS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; color: #fff; }
+
+    /* ENTRY CARD */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .entry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    /* DATA TABLE */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid #334155;
+      padding: 6px 8px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    table.data-table th {
+      background: #1e293b;
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+    table.data-table td.left { text-align: left; }
+    .grade-A { color: #4ade80; font-weight: 800; }
+    .grade-B { color: #60a5fa; font-weight: 800; }
+    .grade-C { color: #fbbf24; font-weight: 800; }
+    .grade-D { color: #f87171; font-weight: 800; }
+
+    /* FOOTER */
+    .app-footer {
+      text-align: center;
+      padding: 18px 12px;
+      font-size: 12px;
+      color: #64748b;
+      border-top: 1px solid #1e293b;
+      margin-top: 20px;
+    }
+
+    /* MODALS */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-box {
+      background: #111827;
+      border: 1px solid #475569;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-box.wide {
+      max-width: 1140px;
+    }
+    .modal-head {
+      padding: 12px 16px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .modal-body {
+      padding: 16px;
+      overflow: auto;
+      background: #0f172a;
+    }
+
+    /* VISIBLE A4 LANDSCAPE MARKSHEET PAPER (NO LOGO) */
+    #marksheetPaper {
+      width: 1080px;
+      background: #ffffff;
+      color: #000000;
+      padding: 18px 20px;
+      margin: 0 auto;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .ms-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #000;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .ms-date { font-size: 11px; font-weight: 700; }
+    .ms-title {
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: underline;
+      text-transform: uppercase;
+      text-align: center;
+      flex: 1;
+    }
+    table.ms-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9px;
+      color: #000;
+    }
+    table.ms-table th, table.ms-table td {
+      border: 1px solid #000;
+      padding: 3px 4px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    table.ms-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+    table.ms-table td.ms-left { text-align: left; }
+    .ms-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 16px;
+      gap: 16px;
+      font-size: 10px;
+    }
+    .ms-legend {
+      border-collapse: collapse;
+      font-size: 9px;
+      min-width: 170px;
+    }
+    .ms-legend th, .ms-legend td {
+      border: 1px solid #000;
+      padding: 3px 6px;
+      text-align: center;
+    }
+    .ms-sign {
+      min-width: 240px;
+      line-height: 1.7;
+      font-size: 10px;
+    }
+    .ms-sign-title {
+      font-weight: 800;
+      text-decoration: underline;
+      margin-bottom: 4px;
+    }
+
+    /* PRINT CSS (STRICT A4 LANDSCAPE) */
+    @page {
+      size: 297mm 210mm landscape;
+      margin: 5mm;
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #pdfPreviewModal, #pdfPreviewModal * { visibility: visible !important; }
+      #pdfPreviewModal {
+        position: static !important;
+        background: #fff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+      #pdfPreviewModal .modal-box {
+        border: none !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        background: #fff !important;
+      }
+      #pdfPreviewModal .modal-head { display: none !important; }
+      #pdfPreviewModal .modal-body {
+        padding: 0 !important;
+        background: #fff !important;
+        overflow: visible !important;
+      }
+      #marksheetPaper {
+        width: 285mm !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOCK SCREEN -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <img class="lock-logo" src="https://i.postimg.cc/L5196yPj/f78c958c-d150-4caa-a2ad-572a1a1337cc.webp" alt="SLAF Logo" />
+      <h1 class="lock-title">SLAF-TPMS</h1>
+      <p class="lock-sub">Trainee Physical Fitness Assessment System</p>
+      <input type="password" id="lockPassInput" class="lock-input" placeholder="•••••" autocomplete="off" />
+      <button class="lock-btn" onclick="unlockApp()">UNLOCK SYSTEM</button>
+      <div id="lockErr" class="lock-err"></div>
+      <div class="lock-footer">
+        Default Password: <b>40218</b> • Auto-lock: 3 min<br/>
+        <b>Created by: 40218 Sgt M.A. Suranga</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="https://i.postimg.cc/L5196yPj/f78c958c-d150-4caa-a2ad-572a1a1337cc.webp" alt="SLAF Logo" />
+      <div>
+        <h1 class="brand-title">SLAF-TPMS</h1>
+        <p id="headerSubtitle" class="brand-sub">Recruit Training Course • MALE (Annex B)</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <span id="autoLockBadge" class="countdown-badge">Auto-lock: 03:00</span>
+      <button class="btn" onclick="openAuthorityModal()">Authority Letter</button>
+      <button class="btn" onclick="openInstallModal()">Install App</button>
+      <button class="btn" onclick="openSettingsModal()">Settings</button>
+      <button class="btn btn-danger" onclick="lockApp()">Lock Now</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+    <!-- SELECTOR BAR -->
+    <section class="selector-bar">
+      <div class="field">
+        <label>Select Course (Annex A)</label>
+        <select id="courseSelect" onchange="saveMetaAndRender()"></select>
+      </div>
+      <div class="field">
+        <label>Course / Intake No.</label>
+        <input type="text" id="intakeInput" placeholder="e.g., NO. 14" oninput="saveMetaAndRender()" />
+      </div>
+      <div class="field">
+        <label>Test Date</label>
+        <input type="date" id="dateInput" onchange="saveMetaAndRender()" />
+      </div>
+      <div class="field">
+        <label>Assessment Mode</label>
+        <div class="gender-toggle">
+          <button id="btnMale" class="active" onclick="setMode('MALE')">MALE (Annex B)</button>
+          <button id="btnFemale" onclick="setMode('FEMALE')">FEMALE (Annex C)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Trainees</div>
+        <div id="kpiTotal" class="kpi-val">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Passed (≥50)</div>
+        <div id="kpiPassed" class="kpi-val" style="color:#4ade80;">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Failed (&lt;50)</div>
+        <div id="kpiFailed" class="kpi-val" style="color:#f87171;">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pass Rate</div>
+        <div id="kpiRate" class="kpi-val" style="color:#60a5fa;">0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Average Marks</div>
+        <div id="kpiAvg" class="kpi-val" style="color:#fbbf24;">0.0</div>
+      </div>
+    </section>
+
+    <!-- ENTRY FORM -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Add / Edit Trainee Assessment</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" onclick="loadSampleData()">Load Sample Data</button>
+          <button id="btnClearAll" class="btn btn-danger" onclick="clearAllRecords()">Clear All</button>
+        </div>
+      </div>
+      <div id="entryFormGrid" class="entry-grid"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="addOrUpdateTrainee()">Save Trainee Record</button>
+        <button class="btn" onclick="resetForm()">Reset Form</button>
+      </div>
+    </section>
+
+    <!-- RECORDS TABLE -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Trainee Results Table</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="openPdfPreview()">Preview & Download PDF</button>
+          <button class="btn btn-warning" onclick="downloadCSV()">Download CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead id="resultsHead"></thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    SLAF/C.205/DT/ORG (27 May 2025) • Revised Physical Fitness Assessment Criteria<br/>
+    <b>Created by: 40218 Sgt M.A. Suranga</b>
+  </footer>
+
+  <!-- VISIBLE A4 LANDSCAPE PREVIEW & EXPORT MODAL -->
+  <div id="pdfPreviewModal" class="modal-bg hidden">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <b>A4 Landscape Marksheet Preview (No Logo)</b>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="exportVisibleMarksheetPDF()">Download PDF</button>
+          <button class="btn btn-primary" onclick="window.print()">Print (A4 Landscape)</button>
+          <button class="btn btn-warning" onclick="downloadCSV()">Download CSV</button>
+          <button class="btn btn-danger" onclick="closeModal('pdfPreviewModal')">Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="marksheetPaper">
+          <div class="ms-top">
+            <div class="ms-date">Date : <span id="msDateText"></span></div>
+            <div id="msTitleText" class="ms-title"></div>
+            <div style="width:90px;"></div>
+          </div>
+          <table class="ms-table">
+            <thead id="msHead"></thead>
+            <tbody id="msBody"></tbody>
+          </table>
+          <div class="ms-footer">
+            <table class="ms-legend">
+              <thead>
+                <tr><th colspan="3">FITNESS OUTSTANDING</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>EX</td><td>A</td><td>Above – 80</td></tr>
+                <tr><td>Good</td><td>B</td><td>79–60</td></tr>
+                <tr><td>Sat</td><td>C</td><td>59–50</td></tr>
+                <tr><td>Poor</td><td>D</td><td>49–40 (&lt;40 Fail)</td></tr>
+              </tbody>
+            </table>
+            <div class="ms-sign">
+              <div class="ms-sign-title">TEST CONDUCT BY</div>
+              <div>SER NO : <b>40218</b> &nbsp;&nbsp; RANK : <b>Sgt</b></div>
+              <div>NAME &nbsp;&nbsp;&nbsp;: <b>M.A. Suranga</b></div>
+              <div>DATE &nbsp;&nbsp;&nbsp;: <span id="msSignDate"></span></div>
+            </div>
+            <div class="ms-sign">
+              <div class="ms-sign-title">CERTIFIED BY</div>
+              <div>SER NO : .................... RANK : ............</div>
+              <div>NAME &nbsp;&nbsp;&nbsp;: ...........................................</div>
+              <div>DATE &nbsp;&nbsp;&nbsp;: ...........................................</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHORITY LETTER MODAL -->
+  <div id="authorityModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <b>Authority Letter (SLAF/C.205/DT/ORG)</b>
+        <button class="btn btn-danger" onclick="closeModal('authorityModal')">Close</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="setAuthView('photo')">Original Scanned Photo</button>
+          <button class="btn" onclick="setAuthView('text')">Official Text Summary</button>
+          <label class="btn btn-success" style="cursor:pointer;">
+            Upload Signed Photo
+            <input type="file" accept="image/*" style="display:none;" onchange="handleAuthPhotoUpload(event)" />
+          </label>
+          <button class="btn btn-danger" onclick="removeAuthPhoto()">Remove Photo</button>
+        </div>
+        <div id="authPhotoView">
+          <img id="authPhotoImg" style="max-width:100%;border-radius:8px;border:1px solid #334155;display:none;" alt="Authority Letter" />
+          <div id="authNoPhoto" style="padding:24px;text-align:center;color:#94a3b8;border:1px dashed #475569;border-radius:8px;">
+            No scanned photo uploaded yet. Click <b>Upload Signed Photo</b> to save your original signed letter permanently in this browser.
+          </div>
+        </div>
+        <div id="authTextView" class="hidden" style="font-size:13px;line-height:1.6;color:#e2e8f0;background:#1e293b;padding:16px;border-radius:8px;">
+          <div><b>File Ref:</b> SLAF/C.205/DT/ORG (D of T, AFHQ SJP)</div>
+          <div><b>Date:</b> 27 May 25</div>
+          <div><b>Subject:</b> IMPLEMENTATION OF REVISED PHYSICAL FITNESS ASSESSMENT CRITERIA FOR TRAINEES</div>
+          <div><b>Ref:</b> SLAF/C.27/6/AIR d/d 14 May 25</div>
+          <hr style="border-color:#334155;margin:10px 0;"/>
+          <p>Revised criteria approved by the Commander to enhance objectivity, fairness, and inclusivity across SLAF training establishments. Applicable training courses are listed in <b>Annex 'A'</b>, Male criteria in <b>Annex 'B'</b>, and Female criteria in <b>Annex 'C'</b>.</p>
+          <div><b>Issued By:</b> (NHDN DIAS), AVM, DGT</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTALL APP MODAL -->
+  <div id="installModal" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head">
+        <b>Install SLAF-TPMS App</b>
+        <button class="btn btn-danger" onclick="closeModal('installModal')">Close</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <img src="https://i.postimg.cc/L5196yPj/f78c958c-d150-4caa-a2ad-572a1a1337cc.webp" style="width:76px;height:76px;object-fit:contain;margin-bottom:10px;" alt="SLAF" />
+        <p style="font-size:13px;color:#cbd5e1;margin-top:0;">Add <b>SLAF-TPMS</b> to your phone home screen for quick offline access.</p>
+        <button id="btnPwaPrompt" class="btn btn-primary hidden" style="margin-bottom:12px;width:100%;justify-content:center;" onclick="triggerPwaInstall()">Install Now</button>
+        <div style="text-align:left;font-size:12px;color:#94a3b8;background:#1e293b;padding:12px;border-radius:8px;line-height:1.6;">
+          <div><b>Android (Chrome):</b> Tap the menu (⋮) → <b>Add to Home screen</b> / <b>Install app</b>.</div>
+          <div><b>iPhone (Safari):</b> Tap <b>Share</b> → <b>Add to Home Screen</b>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <b>System Settings</b>
+        <button class="btn btn-danger" onclick="closeModal('settingsModal')">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="field" style="margin-bottom:12px;">
+          <label>New Lock Password</label>
+          <input type="password" id="newPassInput" placeholder="Enter new password" />
+        </div>
+        <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+        <div id="passMsg" style="font-size:12px;margin-top:8px;color:#4ade80;"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ====== STORAGE HELPERS ======
+  const KEYS = {
+    PASS: "slaf_tpms_pass",
+    META: "slaf_tpms_meta",
+    DATA: "slaf_tpms_records",
+    AUTH_IMG: "slaf_tpms_auth_img"
+  };
+
+  function lsGet(k, def) {
+    try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e) { return def; }
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {}
+  }
+
+  // ====== COURSES (ANNEX A) ======
+  const ANNEX_A_COURSES = [
+    "Recruit Training Course",
+    "Officer Cadet Training Course",
+    "Basic Trade Training (Except Physical Training Instructor Course)",
+    "Advance Trade Training (Except Physical Training Instructor Course)",
+    "DIT Course",
+    "GIT Course",
+    "Combat Marksmanship Course",
+    "EOD Basic Course",
+    "EOD Instructor Course",
+    "Explosive Ordnance Search and Clearance Course",
+    "Disaster Management First Response Course"
+  ];
+
+  // ====== APP STATE ======
+  let appMeta = lsGet(KEYS.META, {
+    course: ANNEX_A_COURSES[0],
+    intake: "NO. 14",
+    date: new Date().toISOString().slice(0, 10),
+    mode: "MALE"
+  });
+  let allRecords = lsGet(KEYS.DATA, { MALE: [], FEMALE: [] });
+  let editIndex = -1;
+  let clearConfirm = false;
+  let deferredPrompt = null;
+
+  // ====== 3-MINUTE AUTO-LOCK (WALL-CLOCK TIMESTAMP) ======
+  const INACTIVITY_LIMIT_MS = 180000; // 3 minutes = 180,000 ms
+  let lastActivityTime = Date.now();
+  let isLocked = true;
+
+  function resetActivity() {
+    if (!isLocked) lastActivityTime = Date.now();
+  }
+
+  ["mousemove","mousedown","keydown","touchstart","scroll","click","input"].forEach(evt => {
+    window.addEventListener(evt, resetActivity, { passive: true });
+  });
+
+  function checkAutoLock() {
+    if (isLocked) return;
+    const elapsed = Date.now() - lastActivityTime;
+    const remaining = Math.max(0, INACTIVITY_LIMIT_MS - elapsed);
+    const secs = Math.ceil(remaining / 1000);
+    const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+    const ss = String(secs % 60).padStart(2, "0");
+    const badge = document.getElementById("autoLockBadge");
+    if (badge) badge.textContent = `Auto-lock: ${mm}:${ss}`;
+    if (elapsed >= INACTIVITY_LIMIT_MS) {
+      lockApp();
+    }
+  }
+
+  setInterval(checkAutoLock, 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkAutoLock();
+  });
+  window.addEventListener("focus", checkAutoLock);
+
+  function lockApp() {
+    isLocked = true;
+    document.getElementById("lockScreen").classList.remove("hidden");
+    document.getElementById("lockPassInput").value = "";
+    document.getElementById("lockErr").textContent = "";
+    document.getElementById("lockPassInput").focus();
+  }
+
+  function unlockApp() {
+    const savedPass = lsGet(KEYS.PASS, "40218");
+    const val = document.getElementById("lockPassInput").value.trim();
+    if (val === String(savedPass)) {
+      isLocked = false;
+      lastActivityTime = Date.now();
+      document.getElementById("lockScreen").classList.add("hidden");
+      checkAutoLock();
+    } else {
+      document.getElementById("lockErr").textContent = "Incorrect password. Try again.";
+    }
+  }
+
+  document.getElementById("lockPassInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") unlockApp();
+  });
+
+  function changePassword() {
+    const np = document.getElementById("newPassInput").value.trim();
+    const msg = document.getElementById("passMsg");
+    if (np.length < 3) {
+      msg.style.color = "#f87171";
+      msg.textContent = "Password must be at least 3 characters.";
+      return;
+    }
+    lsSet(KEYS.PASS, np);
+    document.getElementById("newPassInput").value = "";
+    msg.style.color = "#4ade80";
+    msg.textContent = "Password updated successfully!";
+  }
+
+  // ====== PARSING HELPERS ======
+  function parseFtIn(str) {
+    // Accepts formats like 8.04, 8'04", 8'4, 8-4
+    if (!str && str !== 0) return null;
+    const s = String(str).trim().replace(/["'’]/g, ".");
+    const parts = s.split(/[.:\-\s]+/).filter(Boolean);
+    if (parts.length === 0) return null;
+    const ft = parseInt(parts[0], 10) || 0;
+    const inch = parts.length > 1 ? (parseInt(parts[1], 10) || 0) : 0;
+    return ft * 12 + inch;
+  }
+
+  function parseTimeSec(str) {
+    // Accepts m.ss or m:ss (e.g., 7.30 or 7:30)
+    if (!str && str !== 0) return null;
+    const s = String(str).trim();
+    if (!s) return null;
+    if (s.includes(":") || s.includes(".")) {
+      const parts = s.split(/[:.]+/);
+      const m = parseInt(parts[0], 10) || 0;
+      const sec = parseInt((parts[1] || "0").padEnd(2, "0").slice(0, 2), 10) || 0;
+      return m * 60 + sec;
+    }
+    const n = parseFloat(s);
+    return isNaN(n) ? null : n;
+  }
+
+  function parseFloatVal(str) {
+    const n = parseFloat(String(str).trim());
+    return isNaN(n) ? null : n;
+  }
+
+  function ageGroupMale(age) {
+    if (age <= 25) return 0; // Under 25
+    if (age <= 30) return 1; // 26 to 30
+    if (age <= 35) return 2; // 31 to 35
+    if (age <= 40) return 3; // 36 to 40
+    return 4;                // Over 40
+  }
+
+  function ageGroupFemale(age) {
+    if (age < 23) return 0;  // Under 23
+    if (age <= 25) return 1; // 23 to 25
+    if (age <= 27) return 2; // 25 to 27
+    if (age <= 30) return 3; // 27 to 30
+    return 4;                // Over 30
+  }
+
+  // ====== EXACT SCORING ENGINE: MALE (ANNEX B) ======
+  function calcMaleMarks(r) {
+    const ag = ageGroupMale(Number(r.age) || 20);
+    // 1. Standing Forward Broad Jump (max 12) in inches
+    const bjBase = [100, 98, 96, 94, 92][ag]; // 8'04"=100, 8'02"=98, 8'00"=96, 7'10"=94, 7'08"=92
+    const bjIn = parseFtIn(r.bj);
+    let mBj = 0;
+    if (bjIn !== null) {
+      if (bjIn >= bjBase) mBj = 12;
+      else if (bjIn >= bjBase - 4) mBj = 11;
+      else if (bjIn >= bjBase - 8) mBj = 10;
+      else if (bjIn >= bjBase - 12) mBj = 9;
+      else if (bjIn >= bjBase - 16) mBj = 8;
+      else if (bjIn >= bjBase - 20) mBj = 7;
+      else if (bjIn >= bjBase - 24) mBj = 6;
+      else if (bjIn >= bjBase - 28) mBj = 5;
+      else if (bjIn >= bjBase - 32) mBj = 4;
+      else if (bjIn >= bjBase - 36) mBj = 3;
+      else if (bjIn >= bjBase - 40) mBj = 2;
+      else if (bjIn >= bjBase - 44) mBj = 1;
+    }
+
+    // 2. Jump and Reach (max 10) in inches
+    const jrBase = [21, 18, 16, 14, 12][ag];
+    const jrVal = parseFloatVal(r.jr);
+    let mJr = 0;
+    if (jrVal !== null) {
+      mJr = Math.max(0, Math.min(10, 10 - Math.max(0, jrBase - Math.floor(jrVal))));
+    }
+
+    // 3. CHIN-UPS (max 12) - EXACT VERBATIM FROM ANNEX B PHOTO
+    const chVal = parseInt(r.ch, 10);
+    let mCh = 0;
+    if (!isNaN(chVal) && chVal > 0) {
+      const chinTable = [
+        // Under 25
+        [[16,12],[14,11],[12,10],[10,9],[8,8],[7,7],[6,6],[5,5],[4,4],[3,3],[2,2],[1,1]],
+        // 26 to 30
+        [[15,12],[13,11],[11,10],[9,9],[8,8],[7,7],[6,6],[5,5],[4,4],[3,3],[2,2],[1,1]],
+        // 31 to 35
+        [[14,12],[12,11],[10,10],[9,9],[8,8],[7,7],[6,6],[5,5],[4,4],[3,3],[2,2],[1,1]],
+        // 36 to 40
+        [[13,12],[11,11],[10,10],[9,9],[8,8],[7,7],[6,6],[5,5],[4,4],[3,3],[2,2],[1,1]],
+        // Over 40
+        [[12,12],[11,11],[10,10],[9,9],[8,8],[7,7],[6,6],[5,5],[4,4],[3,3],[2,2],[1,1]]
+      ][ag];
+      for (const [minRep, pts] of chinTable) {
+        if (chVal >= minRep) { mCh = pts; break; }
+      }
+    }
+
+    // 4. Sit-Ups 2 Min (max 10)
+    const suBase = [60, 55, 50, 45, 40][ag];
+    const suVal = parseInt(r.su, 10);
+    let mSu = 0;
+    if (!isNaN(suVal)) {
+      if (suVal >= suBase) mSu = 10;
+      else if (suVal >= suBase - 3) mSu = 9;
+      else if (suVal >= suBase - 6) mSu = 8;
+      else if (suVal >= suBase - 9) mSu = 7;
+      else if (suVal >= suBase - 12) mSu = 6;
+      else if (suVal >= suBase - 15) mSu = 5;
+      else if (suVal >= suBase - 18) mSu = 4;
+      else if (suVal >= suBase - 21) mSu = 3;
+      else if (suVal >= suBase - 24) mSu = 2;
+      else if (suVal >= suBase - 27) mSu = 1;
+    }
+
+    // 5. Push-Ups 2 Min (max 12)
+    const puBase = [50, 45, 40, 35, 30][ag];
+    const puVal = parseInt(r.pu, 10);
+    let mPu = 0;
+    if (!isNaN(puVal)) {
+      if (puVal >= puBase) mPu = 12;
+      else if (puVal >= puBase - 3) mPu = 11;
+      else if (puVal >= puBase - 6) mPu = 10;
+      else if (puVal >= puBase - 9) mPu = 9;
+      else if (puVal >= puBase - 12) mPu = 8;
+      else if (puVal >= puBase - 15) mPu = 7;
+      else if (puVal >= puBase - 18) mPu = 6;
+      else if (puVal >= puBase - 21) mPu = 5;
+      else if (puVal >= puBase - 24) mPu = 4;
+      else if (puVal >= puBase - 27) mPu = 3;
+      else if (puVal >= puBase - 30) mPu = 2;
+      else if (puVal >= puBase - 33) mPu = 1;
+    }
+
+    // 6. Shuttle Run (max 12) - Over 40 yrs uses 100m seconds
+    const shSec = parseTimeSec(r.sh);
+    let mSh = 0;
+    if (shSec !== null) {
+      if (ag === 4) {
+        if (shSec <= 14) mSh = 12;
+        else if (shSec <= 17) mSh = 8;
+        else if (shSec <= 20) mSh = 6;
+        else if (shSec <= 23) mSh = 4;
+        else if (shSec <= 24) mSh = 2;
+        else if (shSec <= 25) mSh = 1;
+      } else {
+        const shBase = [60, 63, 66, 69][ag]; // 1:00, 1:03, 1:06, 1:09
+        if (shSec <= shBase) mSh = 12;
+        else {
+          const diff = shSec - shBase;
+          if (diff <= 2) mSh = 11;
+          else if (diff <= 4) mSh = 10;
+          else if (diff <= 6) mSh = 9;
+          else if (diff <= 8) mSh = 8;
+          else if (diff <= 10) mSh = 7;
+          else if (diff <= 12) mSh = 6;
+          else if (diff <= 14) mSh = 5;
+          else if (diff <= 15) mSh = 4;
+          else if (diff <= 16) mSh = 3;
+          else if (diff <= 17) mSh = 2;
+          else if (diff <= 18) mSh = 1;
+        }
+      }
+    }
+
+    // 7. Sit and Reach (cm) (max 12)
+    const srBase = [18, 17, 16, 15, 14][ag];
+    const srVal = parseFloatVal(r.sr);
+    let mSr = 0;
+    if (srVal !== null && srVal > 0) {
+      if (srVal >= srBase) mSr = 12;
+      else if (srVal >= srBase - 2) mSr = 11;
+      else if (srVal >= srBase - 4) mSr = 10;
+      else if (srVal >= srBase - 6) mSr = 9;
+      else if (srVal >= srBase - 8) mSr = 8;
+      else if (srVal >= srBase - 10) mSr = 7;
+      else if (srVal >= srBase - 12) mSr = 6;
+      else if (srVal >= srBase - 13) mSr = 5;
+      else if (srVal >= srBase - 14) mSr = 4;
+      else if (srVal >= srBase - 15) mSr = 3;
+      else if (srVal >= srBase - 16) mSr = 2;
+      else if (srVal >= 1) mSr = 1;
+    }
+
+    // 8. One Mile Run (max 20)
+    const omBase = [340, 360, 380, 400, 420][ag]; // 5:40, 6:00, 6:20, 6:40, 7:00
+    const omSec = parseTimeSec(r.om);
+    let mOm = 0;
+    if (omSec !== null) {
+      if (omSec <= omBase) mOm = 20;
+      else if (omSec <= omBase + 10) mOm = 19;
+      else if (omSec <= omBase + 20) mOm = 18;
+      else if (omSec <= omBase + 30) mOm = 17;
+      else if (omSec <= omBase + 40) mOm = 16;
+      else if (omSec <= omBase + 50) mOm = 15;
+      else if (omSec <= omBase + 60) mOm = 14;
+      else if (omSec <= omBase + 70) mOm = 13;
+      else if (omSec <= omBase + 80) mOm = 12;
+      else if (omSec <= omBase + 90) mOm = 11;
+      else if (omSec <= omBase + 100) mOm = 10;
+      else if (omSec <= omBase + 102) mOm = 9;
+      else if (omSec <= omBase + 104) mOm = 8;
+      else if (omSec <= omBase + 106) mOm = 7;
+      else if (omSec <= omBase + 108) mOm = 6;
+      else if (omSec <= omBase + 110) mOm = 5;
+      else if (omSec <= omBase + 112) mOm = 4;
+      else if (omSec <= omBase + 114) mOm = 3;
+      else if (omSec <= omBase + 115) mOm = 2;
+      else if (omSec <= omBase + 116) mOm = 1;
+    }
+
+    const total = mBj + mJr + mCh + mSu + mPu + mSh + mSr + mOm;
+    return { mBj, mJr, mCh, mSu, mPu, mSh, mSr, mOm, total };
+  }
+
+  // ====== EXACT SCORING ENGINE: FEMALE (ANNEX C) ======
+  function calcFemaleMarks(r) {
+    const ag = ageGroupFemale(Number(r.age) || 20);
+    // 1. Standing Forward Broad Jump (max 16)
+    const bjBase = [97, 92, 89, 85, 80][ag]; // 8'01", 7'08", 7'05", 7'01", 6'08"
+    const bjIn = parseFtIn(r.bj);
+    let mBj = 0;
+    if (bjIn !== null) {
+      if (bjIn >= bjBase) mBj = 16;
+      else {
+        const diff = bjBase - bjIn;
+        mBj = Math.max(0, 16 - Math.ceil(diff / 3));
+      }
+    }
+
+    // 2. Sit-Ups 2 Min (max 16)
+    const suBase = [40, 38, 36, 34, 32][ag];
+    const suVal = parseInt(r.su, 10);
+    let mSu = 0;
+    if (!isNaN(suVal)) {
+      if (suVal >= suBase) mSu = 16;
+      else if (suVal >= suBase - 2) mSu = 14;
+      else if (suVal >= suBase - 4) mSu = 12;
+      else if (suVal >= suBase - 6) mSu = 10;
+      else if (suVal >= suBase - 8) mSu = 8;
+      else if (suVal >= suBase - 10) mSu = 6;
+      else if (suVal >= suBase - 12) mSu = 4;
+      else if (suVal >= suBase - 14) mSu = 2;
+      else if (suVal >= suBase - 16) mSu = 1;
+    }
+
+    // 3. Push-Ups 2 Min (max 16)
+    const puBase = [30, 27, 24, 21, 18][ag];
+    const puVal = parseInt(r.pu, 10);
+    let mPu = 0;
+    if (!isNaN(puVal)) {
+      if (puVal >= puBase) mPu = 16;
+      else if (puVal >= puBase - 3) mPu = 14;
+      else if (puVal >= puBase - 6) mPu = 12;
+      else if (puVal >= puBase - 9) mPu = 10;
+      else if (puVal >= puBase - 12) mPu = 8;
+      else if (puVal >= puBase - 14) mPu = 6;
+      else if (puVal >= puBase - 16) mPu = 4;
+      else if (puVal >= puBase - 18) mPu = 2;
+      else if (puVal >= puBase - 20) mPu = 1;
+    }
+
+    // 4. Shuttle Run 10m x 4 (max 16)
+    const shBase = [10.80, 10.90, 11.00, 11.10, 11.20][ag];
+    const shVal = parseFloatVal(r.sh);
+    let mSh = 0;
+    if (shVal !== null) {
+      if (shVal <= shBase) mSh = 16;
+      else if (shVal <= shBase + 0.05) mSh = 14;
+      else if (shVal <= shBase + 0.10) mSh = 12;
+      else if (shVal <= shBase + 0.15) mSh = 10;
+      else if (shVal <= shBase + 0.20) mSh = 8;
+      else if (shVal <= shBase + 0.25) mSh = 6;
+      else if (shVal <= shBase + 0.30) mSh = 4;
+      else if (shVal <= shBase + 0.35) mSh = 2;
+      else if (shVal <= shBase + 0.40) mSh = 1;
+    }
+
+    // 5. Sit and Reach (cm) (max 16)
+    const srBase = [23, 22, 21, 20, 19][ag];
+    const srVal = parseFloatVal(r.sr);
+    let mSr = 0;
+    if (srVal !== null && srVal > 0) {
+      if (srVal >= srBase) mSr = 16;
+      else if (srVal >= srBase - 5) mSr = 14;
+      else if (srVal >= srBase - 10) mSr = 12;
+      else if (srVal >= srBase - 15) mSr = 10;
+      else if (srVal >= srBase - 17) mSr = 8;
+      else if (srVal >= srBase - 19) mSr = 6;
+      else if (srVal >= srBase - 20) mSr = 4;
+      else if (srVal >= srBase - 21) mSr = 2;
+      else if (srVal >= 1) mSr = 1;
+    }
+
+    // 6. One Mile Run (max 20)
+    const omBase = [430, 450, 470, 490, 510][ag]; // 7:10, 7:30, 7:50, 8:10, 8:30
+    const omSec = parseTimeSec(r.om);
+    let mOm = 0;
+    if (omSec !== null) {
+      if (omSec <= omBase) mOm = 20;
+      else if (omSec <= omBase + 20) mOm = 18;
+      else if (omSec <= omBase + 40) mOm = 16;
+      else if (omSec <= omBase + 60) mOm = 14;
+      else if (omSec <= omBase + 80) mOm = 12;
+      else if (omSec <= omBase + 85) mOm = 10;
+      else if (omSec <= omBase + 90) mOm = 8;
+      else if (omSec <= omBase + 95) mOm = 6;
+      else if (omSec <= omBase + 100) mOm = 4;
+      else if (omSec <= omBase + 105) mOm = 2;
+      else if (omSec <= omBase + 110) mOm = 1;
+    }
+
+    const total = mBj + mSu + mPu + mSh + mSr + mOm;
+    return { mBj, mSu, mPu, mSh, mSr, mOm, total };
+  }
+
+  function getGrade(total) {
+    if (total >= 80) return { label: "EX (A)", cls: "grade-A" };
+    if (total >= 60) return { label: "Good (B)", cls: "grade-B" };
+    if (total >= 50) return { label: "Sat (C)", cls: "grade-C" };
+    return { label: "Poor (D)", cls: "grade-D" };
+  }
+
+  // ====== UI BUILDERS ======
+  function initUI() {
+    const sel = document.getElementById("courseSelect");
+    sel.innerHTML = ANNEX_A_COURSES.map(c => `<option value="${c}">${c}</option>`).join("");
+    sel.value = appMeta.course || ANNEX_A_COURSES[0];
+    document.getElementById("intakeInput").value = appMeta.intake || "";
+    document.getElementById("dateInput").value = appMeta.date || new Date().toISOString().slice(0, 10);
+    setMode(appMeta.mode || "MALE", false);
+    loadAuthPhotoPreview();
+  }
+
+  function saveMetaAndRender() {
+    appMeta.course = document.getElementById("courseSelect").value;
+    appMeta.intake = document.getElementById("intakeInput").value.trim();
+    appMeta.date = document.getElementById("dateInput").value;
+    lsSet(KEYS.META, appMeta);
+    updateHeader();
+    renderAll();
+  }
+
+  function setMode(mode, save = true) {
+    appMeta.mode = mode;
+    document.getElementById("btnMale").classList.toggle("active", mode === "MALE");
+    document.getElementById("btnFemale").classList.toggle("active", mode === "FEMALE");
+    if (save) lsSet(KEYS.META, appMeta);
+    editIndex = -1;
+    buildEntryForm();
+    updateHeader();
+    renderAll();
+  }
+
+  function updateHeader() {
+    const label = appMeta.mode === "MALE" ? "MALE (Annex B)" : "FEMALE (Annex C)";
+    const intake = appMeta.intake ? `${appMeta.intake} - ` : "";
+    document.getElementById("headerSubtitle").textContent = `${intake}${appMeta.course} • ${label}`;
+  }
+
+  function buildEntryForm() {
+    const g = document.getElementById("entryFormGrid");
+    const maleFields = appMeta.mode === "MALE" ? `
+      <div class="field"><label>Jump & Reach (in)</label><input id="fJr" placeholder="e.g. 20" /></div>
+      <div class="field"><label>Chin-Ups (Rep)</label><input id="fCh" placeholder="e.g. 12" /></div>
+    ` : "";
+    g.innerHTML = `
+      <div class="field"><label>SER NO</label><input id="fSer" placeholder="e.g. 40218" /></div>
+      <div class="field"><label>RANK</label><input id="fRank" placeholder="e.g. AC2UT" /></div>
+      <div class="field"><label>NAME</label><input id="fName" placeholder="Full Name" /></div>
+      <div class="field"><label>AGE (Yrs)</label><input id="fAge" type="number" placeholder="e.g. 22" /></div>
+      <div class="field"><label>Broad Jump (ft.in)</label><input id="fBj" placeholder="e.g. 8.02" /></div>
+      ${maleFields}
+      <div class="field"><label>Sit-Ups (2m)</label><input id="fSu" placeholder="e.g. 50" /></div>
+      <div class="field"><label>Push-Ups (2m)</label><input id="fPu" placeholder="e.g. 45" /></div>
+      <div class="field"><label>${appMeta.mode === "MALE" ? "Shuttle (m.ss)" : "Shuttle 10x4 (s)"}</label><input id="fSh" placeholder="${appMeta.mode === "MALE" ? "1.03" : "10.95"}" /></div>
+      <div class="field"><label>Sit & Reach (cm)</label><input id="fSr" placeholder="e.g. 18" /></div>
+      <div class="field"><label>One Mile (m.ss)</label><input id="fOm" placeholder="${appMeta.mode === "MALE" ? "6.10" : "7.45"}" /></div>
+    `;
+  }
+
+  function resetForm() {
+    editIndex = -1;
+    ["fSer","fRank","fName","fAge","fBj","fJr","fCh","fSu","fPu","fSh","fSr","fOm"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+  }
+
+  function addOrUpdateTrainee() {
+    const rec = {
+      ser: document.getElementById("fSer").value.trim(),
+      rank: document.getElementById("fRank").value.trim(),
+      name: document.getElementById("fName").value.trim(),
+      age: document.getElementById("fAge").value.trim(),
+      bj: document.getElementById("fBj").value.trim(),
+      jr: document.getElementById("fJr") ? document.getElementById("fJr").value.trim() : "",
+      ch: document.getElementById("fCh") ? document.getElementById("fCh").value.trim() : "",
+      su: document.getElementById("fSu").value.trim(),
+      pu: document.getElementById("fPu").value.trim(),
+      sh: document.getElementById("fSh").value.trim(),
+      sr: document.getElementById("fSr").value.trim(),
+      om: document.getElementById("fOm").value.trim()
+    };
+    if (!rec.name) { alert("Please enter trainee Name."); return; }
+    const list = allRecords[appMeta.mode];
+    if (editIndex >= 0) {
+      list[editIndex] = rec;
+      editIndex = -1;
+    } else {
+      list.push(rec);
+    }
+    lsSet(KEYS.DATA, allRecords);
+    resetForm();
+    renderAll();
+  }
+
+  function editRow(idx) {
+    const r = allRecords[appMeta.mode][idx];
+    editIndex = idx;
+    document.getElementById("fSer").value = r.ser || "";
+    document.getElementById("fRank").value = r.rank || "";
+    document.getElementById("fName").value = r.name || "";
+    document.getElementById("fAge").value = r.age || "";
+    document.getElementById("fBj").value = r.bj || "";
+    if (document.getElementById("fJr")) document.getElementById("fJr").value = r.jr || "";
+    if (document.getElementById("fCh")) document.getElementById("fCh").value = r.ch || "";
+    document.getElementById("fSu").value = r.su || "";
+    document.getElementById("fPu").value = r.pu || "";
+    document.getElementById("fSh").value = r.sh || "";
+    document.getElementById("fSr").value = r.sr || "";
+    document.getElementById("fOm").value = r.om || "";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function deleteRow(idx) {
+    allRecords[appMeta.mode].splice(idx, 1);
+    lsSet(KEYS.DATA, allRecords);
+    renderAll();
+  }
+
+  function loadSampleData() {
+    if (appMeta.mode === "MALE") {
+      allRecords.MALE = [
+        { ser: "TW/01234", rank: "AC2UT", name: "Perera K.A.D.", age: "22", bj: "8.04", jr: "21", ch: "16", su: "60", pu: "50", sh: "1.00", sr: "18", om: "5.40" },
+        { ser: "TW/01235", rank: "AC2UT", name: "Silva M.P.", age: "24", bj: "7.06", jr: "18", ch: "12", su: "52", pu: "42", sh: "1.05", sr: "14", om: "6.15" },
+        { ser: "TW/01236", rank: "AC2UT", name: "Bandara R.S.", age: "28", bj: "6.04", jr: "14", ch: "8", su: "38", pu: "28", sh: "1.12", sr: "10", om: "7.30" }
+      ];
+    } else {
+      allRecords.FEMALE = [
+        { ser: "TWW/01501", rank: "AC2UT", name: "Kumari W.A.S.", age: "20", bj: "7.10", su: "38", pu: "28", sh: "10.85", sr: "22", om: "7.25" },
+        { ser: "TWW/01502", rank: "AC2UT", name: "Sehansa P.M.T.", age: "21", bj: "6.08", su: "32", pu: "22", sh: "11.00", sr: "15", om: "8.05" }
+      ];
+    }
+    lsSet(KEYS.DATA, allRecords);
+    renderAll();
+  }
+
+  function clearAllRecords() {
+    const btn = document.getElementById("btnClearAll");
+    if (!clearConfirm) {
+      clearConfirm = true;
+      btn.textContent = "Confirm Clear?";
+      setTimeout(() => { clearConfirm = false; btn.textContent = "Clear All"; }, 4000);
+      return;
+    }
+    allRecords[appMeta.mode] = [];
+    lsSet(KEYS.DATA, allRecords);
+    clearConfirm = false;
+    btn.textContent = "Clear All";
+    renderAll();
+  }
+
+  function getComputedList() {
+    const raw = allRecords[appMeta.mode] || [];
+    const items = raw.map((r, i) => {
+      const m = appMeta.mode === "MALE" ? calcMaleMarks(r) : calcFemaleMarks(r);
+      return { idx: i, ...r, ...m, grade: getGrade(m.total) };
+    });
+    const sortedTotals = [...items].map(x => x.total).sort((a, b) => b - a);
+    items.forEach(x => { x.merit = sortedTotals.indexOf(x.total) + 1; });
+    return items;
+  }
+
+  function renderAll() {
+    const items = getComputedList();
+    const isMale = appMeta.mode === "MALE";
+
+    // KPIs
+    const totalCount = items.length;
+    const passedCount = items.filter(x => x.total >= 50).length;
+    const failedCount = totalCount - passedCount;
+    const avg = totalCount ? (items.reduce((s, x) => s + x.total, 0) / totalCount).toFixed(1) : "0.0";
+    document.getElementById("kpiTotal").textContent = totalCount;
+    document.getElementById("kpiPassed").textContent = passedCount;
+    document.getElementById("kpiFailed").textContent = failedCount;
+    document.getElementById("kpiRate").textContent = totalCount ? Math.round((passedCount / totalCount) * 100) + "%" : "0%";
+    document.getElementById("kpiAvg").textContent = avg;
+
+    // Header
+    const maleTh = isMale ? `<th>J&R</th><th>M</th><th>Chin-Up</th><th>M</th>` : "";
+    const headHtml = `
+      <tr>
+        <th>S/NO</th><th>SER NO</th><th>RANK</th><th>NAME</th><th>Age</th>
+        <th>Broad Jump</th><th>M</th>${maleTh}
+        <th>Sit-Up</th><th>M</th><th>Push-Up</th><th>M</th>
+        <th>Shuttle</th><th>M</th><th>Sit & Reach</th><th>M</th>
+        <th>One Mile</th><th>M</th><th>Total</th><th>Grade</th><th>Merit</th>
+        <th>Action</th>
+      </tr>`;
+    document.getElementById("resultsHead").innerHTML = headHtml;
+
+    const bodyHtml = items.length ? items.map((r, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${r.ser || "-"}</td>
+        <td>${r.rank || "-"}</td>
+        <td class="left">${r.name}</td>
+        <td>${r.age || "-"}</td>
+        <td>${r.bj || "-"}</td><td><b>${r.mBj}</b></td>
+        ${isMale ? `<td>${r.jr || "-"}</td><td><b>${r.mJr}</b></td><td>${r.ch || "-"}</td><td><b>${r.mCh}</b></td>` : ""}
+        <td>${r.su || "-"}</td><td><b>${r.mSu}</b></td>
+        <td>${r.pu || "-"}</td><td><b>${r.mPu}</b></td>
+        <td>${r.sh || "-"}</td><td><b>${r.mSh}</b></td>
+        <td>${r.sr || "-"}</td><td><b>${r.mSr}</b></td>
+        <td>${r.om || "-"}</td><td><b>${r.mOm}</b></td>
+        <td><b>${r.total}</b></td>
+        <td class="${r.grade.cls}">${r.grade.label}</td>
+        <td><b>${r.merit}</b></td>
+        <td>
+          <button class="btn" style="padding:3px 6px;font-size:11px;" onclick="editRow(${r.idx})">Edit</button>
+          <button class="btn btn-danger" style="padding:3px 6px;font-size:11px;" onclick="deleteRow(${r.idx})">Del</button>
+        </td>
+      </tr>`).join("") : `<tr><td colspan="${isMale ? 24 : 20}" style="color:#94a3b8;padding:18px;">No records added yet. Click <b>Load Sample Data</b> or enter a trainee above.</td></tr>`;
+    document.getElementById("resultsBody").innerHTML = bodyHtml;
+  }
+
+  // ====== VISIBLE A4 LANDSCAPE PDF PREVIEW & EXPORT ======
+  function openPdfPreview() {
+    const items = getComputedList();
+    const isMale = appMeta.mode === "MALE";
+    const intake = appMeta.intake ? `${appMeta.intake} - ` : "";
+    const genderLabel = isMale ? "MEN" : "WOMEN";
+    document.getElementById("msDateText").textContent = appMeta.date || "";
+    document.getElementById("msSignDate").textContent = appMeta.date || "";
+    document.getElementById("msTitleText").textContent = `${intake}${appMeta.course} - FINAL PT TEST MARKSHEET (${genderLabel})`;
+
+    const maleTh = isMale ? `<th>Jump & Reach</th><th>Marks</th><th>Chin Ups</th><th>Marks</th>` : "";
+    document.getElementById("msHead").innerHTML = `
+      <tr>
+        <th>S/NO</th><th>SER NO</th><th>RANK</th><th>NAME</th><th>Age</th>
+        <th>Standing Broad Jump</th><th>Marks</th>${maleTh}
+        <th>Sit Up (Rep)</th><th>Marks</th><th>Push Up</th><th>Marks</th>
+        <th>Shuttle Run</th><th>Marks</th><th>Sit & Reach (cm)</th><th>Marks</th>
+        <th>One Mile</th><th>Marks</th><th>Total</th><th>Final Grading</th><th>Order of Merit</th>
+      </tr>`;
+
+    document.getElementById("msBody").innerHTML = items.map((r, i) => `
+      <tr>
+        <td>${i + 1}</td><td>${r.ser || ""}</td><td>${r.rank || ""}</td>
+        <td class="ms-left">${r.name}</td><td>${r.age ? r.age + " yrs" : ""}</td>
+        <td>${r.bj || ""}</td><td>${r.mBj}</td>
+        ${isMale ? `<td>${r.jr || ""}</td><td>${r.mJr}</td><td>${r.ch || ""}</td><td>${r.mCh}</td>` : ""}
+        <td>${r.su || ""}</td><td>${r.mSu}</td>
+        <td>${r.pu || ""}</td><td>${r.mPu}</td>
+        <td>${r.sh || ""}</td><td>${r.mSh}</td>
+        <td>${r.sr || ""}</td><td>${r.mSr}</td>
+        <td>${r.om || ""}</td><td>${r.mOm}</td>
+        <td><b>${r.total}</b></td><td>${r.grade.label}</td><td><b>${r.merit}</b></td>
+      </tr>`).join("");
+
+    document.getElementById("pdfPreviewModal").classList.remove("hidden");
+  }
+
+  function loadHtml2Pdf(cb) {
+    if (window.html2pdf) { cb(); return; }
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+    s.onload = cb;
+    s.onerror = () => alert("Offline mode: Click 'Print (A4 Landscape)' and choose Save as PDF.");
+    document.head.appendChild(s);
+  }
+
+  function exportVisibleMarksheetPDF() {
+    const el = document.getElementById("marksheetPaper");
+    const fileName = `SLAF_PT_Marksheet_${appMeta.mode}_${appMeta.date || "report"}.pdf`;
+    loadHtml2Pdf(() => {
+      const opt = {
+        margin: [5, 5, 5, 5],
+        filename: fileName,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0 },
+        jsPDF: { unit: "mm", format: [297, 210], orientation: "landscape" }
+      };
+      window.html2pdf().set(opt).from(el).save();
+    });
+  }
+
+  function downloadCSV() {
+    const items = getComputedList();
+    const isMale = appMeta.mode === "MALE";
+    const headers = isMale
+      ? ["S/NO","SER NO","RANK","NAME","Age","Broad Jump","M","Jump & Reach","M","Chin Ups","M","Sit Up","M","Push Up","M","Shuttle Run","M","Sit & Reach","M","One Mile","M","Total","Final Grading","Order of Merit"]
+      : ["S/NO","SER NO","RANK","NAME","Age","Broad Jump","M","Sit Up","M","Push Up","M","Shuttle Run","M","Sit & Reach","M","One Mile","M","Total","Final Grading","Order of Merit"];
+    const rows = items.map((r, i) => isMale
+      ? [i+1, r.ser, r.rank, r.name, r.age, r.bj, r.mBj, r.jr, r.mJr, r.ch, r.mCh, r.su, r.mSu, r.pu, r.mPu, r.sh, r.mSh, r.sr, r.mSr, r.om, r.mOm, r.total, r.grade.label, r.merit]
+      : [i+1, r.ser, r.rank, r.name, r.age, r.bj, r.mBj, r.su, r.mSu, r.pu, r.mPu, r.sh, r.mSh, r.sr, r.mSr, r.om, r.mOm, r.total, r.grade.label, r.merit]
+    );
+    const csv = "\uFEFF" + [headers, ...rows].map(row => row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `SLAF_PT_Marksheet_${appMeta.mode}_${appMeta.date || "report"}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ====== AUTHORITY LETTER ======
+  function openAuthorityModal() { document.getElementById("authorityModal").classList.remove("hidden"); }
+  function setAuthView(mode) {
+    document.getElementById("authPhotoView").classList.toggle("hidden", mode !== "photo");
+    document.getElementById("authTextView").classList.toggle("hidden", mode !== "text");
+  }
+  function loadAuthPhotoPreview() {
+    const imgData = lsGet(KEYS.AUTH_IMG, null);
+    const img = document.getElementById("authPhotoImg");
+    const empty = document.getElementById("authNoPhoto");
+    if (imgData) {
+      img.src = imgData;
+      img.style.display = "block";
+      empty.style.display = "none";
+    } else {
+      img.style.display = "none";
+      empty.style.display = "block";
+    }
+  }
+  function handleAuthPhotoUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        localStorage.setItem(KEYS.AUTH_IMG, JSON.stringify(reader.result));
+        loadAuthPhotoPreview();
+        setAuthView("photo");
+      } catch(err) {
+        alert("Image is too large for browser storage. Please choose a smaller JPG/PNG.");
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+  function removeAuthPhoto() {
+    try { localStorage.removeItem(KEYS.AUTH_IMG); } catch(e) {}
+    loadAuthPhotoPreview();
+  }
+
+  // ====== PWA INSTALL & MODALS ======
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById("btnPwaPrompt").classList.remove("hidden");
+  });
+  function triggerPwaInstall() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
+  }
+  function openInstallModal() { document.getElementById("installModal").classList.remove("hidden"); }
+  function openSettingsModal() { document.getElementById("settingsModal").classList.remove("hidden"); }
+  function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+  // ====== BOOT ======
+  initUI();
+</script>
+</body>
+</html>
